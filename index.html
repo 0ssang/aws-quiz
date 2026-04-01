@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AWS 자격증 모의고사</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #0f172a; }
+    .slide-down { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.4s ease, opacity 0.3s ease; opacity: 0; padding-top: 0; padding-bottom: 0; }
+    .slide-down.open { max-height: 600px; opacity: 1; padding-top: 1rem; padding-bottom: 1rem; }
+    .fade-in { animation: fadeIn 0.35s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    .progress-bar { transition: width 0.5s ease; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="js/data.js"></script>
+  <script type="text/babel" src="js/app.js"></script>
+</body>
+</html>
