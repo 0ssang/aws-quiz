@@ -148,15 +148,14 @@ function ResultView({ results, questions, onRetry, onReview, onReset }) {
   const wrong = results.filter(r => !r.correct);
   const skipped = questions.filter(q => !answeredIds.has(q.id));
   const totalAnswered = results.length;
-  const pct = totalAnswered > 0 ? Math.round((correct / questions.length) * 100) : 0;
-  const reviewCount = wrong.length + skipped.length;
+  const pct = totalAnswered > 0 ? Math.round((correct / totalAnswered) * 100) : 0;
 
   return (
     <div className="fade-in max-w-2xl mx-auto">
       <div className="bg-slate-800/80 backdrop-blur rounded-2xl shadow-2xl border border-slate-700 p-6 md:p-8 text-center">
         <div className="text-6xl mb-4">{pct >= 80 ? '🏆' : pct >= 60 ? '👍' : '💪'}</div>
         <h2 className="text-3xl font-bold text-white mb-2">퀴즈 완료!</h2>
-        <p className="text-slate-400 mb-6">전체 {questions.length}문제 · 풀이 {totalAnswered}문제 · 정답 {correct}문제</p>
+        <p className="text-slate-400 mb-6">풀이 {totalAnswered}문제 중 {correct}문제 정답{skipped.length > 0 ? ` · 미풀이 ${skipped.length}문제` : ''}</p>
         {/* 원형 점수 */}
         <div className="relative w-40 h-40 mx-auto mb-6">
           <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120">
@@ -194,9 +193,9 @@ function ResultView({ results, questions, onRetry, onReview, onReset }) {
           </div>
         )}
         <div className="flex flex-col gap-3">
-          {reviewCount > 0 && (
+          {wrong.length > 0 && (
             <button onClick={onReview} className="w-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold py-3 rounded-xl transition-colors">
-              📝 복습하기 — 오답 {wrong.length}개 + 미풀이 {skipped.length}개
+              📝 틀린 문제 복습하기 ({wrong.length}개)
             </button>
           )}
           <button onClick={onRetry} className="w-full bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 font-bold py-3 rounded-xl transition-colors">
@@ -378,10 +377,8 @@ function App() {
   };
 
   const handleReview = () => {
-    const answeredIds = new Set(results.map(r => r.id));
     const wrongIds = results.filter(r => !r.correct).map(r => r.id);
-    const examData = quizCatalog[selectedExam].data;
-    const reviewQs = questions.filter(q => wrongIds.includes(q.id) || !answeredIds.has(q.id));
+    const reviewQs = questions.filter(q => wrongIds.includes(q.id));
     startQuiz(reviewQs);
   };
 
