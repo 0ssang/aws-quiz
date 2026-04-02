@@ -28,8 +28,9 @@ function ProgressBar({ current, total }) {
 }
 
 /* ── QuizCard ── */
-function QuizCard({ q, index, total, onNext, onAnswer, answered, selectedLabels }) {
+function QuizCard({ q, index, total, questions, onNext, onAnswer, onJump, answered, selectedLabels, results }) {
   const [hintOpen, setHintOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
   const isMulti = Array.isArray(q.answer);
   const correctSet = new Set(isMulti ? q.answer : [q.answer]);
   const needed = isMulti ? q.answer.length : 1;
@@ -67,9 +68,34 @@ function QuizCard({ q, index, total, onNext, onAnswer, answered, selectedLabels 
     return base + 'border-slate-700 bg-slate-800/40 text-slate-400 cursor-default';
   };
 
+  const getNavBtnStyle = (i) => {
+    const r = results.find(res => res.id === questions[i].id);
+    if (i === index) return 'bg-cyan-500 text-white border-cyan-400';
+    if (r && r.correct) return 'bg-emerald-500/30 text-emerald-300 border-emerald-500/50';
+    if (r && !r.correct) return 'bg-red-500/30 text-red-300 border-red-500/50';
+    return 'bg-slate-900/60 text-slate-400 border-slate-700 hover:border-cyan-400 hover:text-white';
+  };
+
   return (
     <div className="fade-in max-w-2xl mx-auto">
       <ProgressBar current={index} total={total} />
+      {/* 문제 번호 네비게이션 */}
+      <div className="mb-4">
+        <button onClick={() => setNavOpen(!navOpen)} className="w-full text-left bg-slate-800/60 hover:bg-slate-700/80 border border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-300 transition-colors flex items-center justify-between">
+          <span>📋 Q{q.id} · {index + 1}/{total}</span>
+          <span className="text-xs text-slate-500">{navOpen ? '닫기 ▲' : '문제 이동 ▼'}</span>
+        </button>
+        <div className={`slide-down ${navOpen ? 'open' : ''}`}>
+          <div className="grid grid-cols-8 md:grid-cols-10 gap-1.5 mt-2">
+            {questions.map((qq, i) => (
+              <button key={qq.id} onClick={() => { onJump(i); setNavOpen(false); }}
+                className={`border rounded-lg py-1.5 text-xs font-medium transition-all active:scale-[0.95] ${getNavBtnStyle(i)}`}>
+                {qq.id}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
       <div className="bg-slate-800/80 backdrop-blur rounded-2xl shadow-2xl border border-slate-700 p-6 md:p-8">
         {/* 문제 번호 + 태그 */}
         <div className="flex items-center gap-3 mb-4">
@@ -116,18 +142,21 @@ function QuizCard({ q, index, total, onNext, onAnswer, answered, selectedLabels 
 }
 
 /* ── ResultView ── */
-function ResultView({ results, questions, onRetry, onRetryWrong, onReset }) {
+function ResultView({ results, questions, onRetry, onReview, onReset }) {
+  const answeredIds = new Set(results.map(r => r.id));
   const correct = results.filter(r => r.correct).length;
-  const total = results.length;
-  const pct = Math.round((correct / total) * 100);
   const wrong = results.filter(r => !r.correct);
+  const skipped = questions.filter(q => !answeredIds.has(q.id));
+  const totalAnswered = results.length;
+  const pct = totalAnswered > 0 ? Math.round((correct / questions.length) * 100) : 0;
+  const reviewCount = wrong.length + skipped.length;
 
   return (
     <div className="fade-in max-w-2xl mx-auto">
       <div className="bg-slate-800/80 backdrop-blur rounded-2xl shadow-2xl border border-slate-700 p-6 md:p-8 text-center">
         <div className="text-6xl mb-4">{pct >= 80 ? '🏆' : pct >= 60 ? '👍' : '💪'}</div>
         <h2 className="text-3xl font-bold text-white mb-2">퀴즈 완료!</h2>
-        <p className="text-slate-400 mb-6">총 {total}문제 중 {correct}문제 정답</p>
+        <p className="text-slate-400 mb-6">전체 {questions.length}문제 · 풀이 {totalAnswered}문제 · 정답 {correct}문제</p>
         {/* 원형 점수 */}
         <div className="relative w-40 h-40 mx-auto mb-6">
           <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120">
@@ -136,26 +165,38 @@ function ResultView({ results, questions, onRetry, onRetryWrong, onReset }) {
           </svg>
           <span className="absolute inset-0 flex items-center justify-center text-3xl font-bold text-white">{pct}%</span>
         </div>
-        {/* 틀린 문제 목록 */}
+        {/* 오답 목록 */}
         {wrong.length > 0 && (
-          <div className="text-left bg-slate-900/60 rounded-xl p-4 mb-6 max-h-60 overflow-y-auto">
-            <h3 className="text-amber-300 font-bold mb-3">❌ 틀린 문제 ({wrong.length}개)</h3>
+          <div className="text-left bg-slate-900/60 rounded-xl p-4 mb-4 max-h-48 overflow-y-auto">
+            <h3 className="text-red-300 font-bold mb-3">❌ 오답 ({wrong.length}개)</h3>
             {wrong.map(r => {
               const q = questions.find(qq => qq.id === r.id);
               return (
                 <div key={r.id} className="mb-2 text-sm text-slate-300 border-b border-slate-700 pb-2">
                   <span className="text-cyan-400 font-bold mr-2">Q{r.id}.</span>
-                  {removeCite(q.question).slice(0, 80)}...
+                  {removeCite(q.question).slice(0, 70)}...
                   <span className="ml-2 text-emerald-400">정답: {Array.isArray(q.answer) ? q.answer.join(', ') : q.answer}</span>
                 </div>
               );
             })}
           </div>
         )}
+        {/* 미풀이 목록 */}
+        {skipped.length > 0 && (
+          <div className="text-left bg-slate-900/60 rounded-xl p-4 mb-6 max-h-48 overflow-y-auto">
+            <h3 className="text-slate-400 font-bold mb-3">⏭️ 미풀이 ({skipped.length}개)</h3>
+            {skipped.map(q => (
+              <div key={q.id} className="mb-2 text-sm text-slate-400 border-b border-slate-700 pb-2">
+                <span className="text-cyan-400 font-bold mr-2">Q{q.id}.</span>
+                {removeCite(q.question).slice(0, 70)}...
+              </div>
+            ))}
+          </div>
+        )}
         <div className="flex flex-col gap-3">
-          {wrong.length > 0 && (
-            <button onClick={onRetryWrong} className="w-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold py-3 rounded-xl transition-colors">
-              🔄 틀린 문제만 다시 풀기
+          {reviewCount > 0 && (
+            <button onClick={onReview} className="w-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold py-3 rounded-xl transition-colors">
+              📝 복습하기 — 오답 {wrong.length}개 + 미풀이 {skipped.length}개
             </button>
           )}
           <button onClick={onRetry} className="w-full bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 font-bold py-3 rounded-xl transition-colors">
@@ -217,12 +258,13 @@ function HomeView({ onSelectExam, onClearStats, stats }) {
 }
 
 /* ── ExamHomeView (선택한 자격증의 시작 화면) ── */
-function ExamHomeView({ examKey, onStart, onBack, stats }) {
+function ExamHomeView({ examKey, onStart, onStartFrom, onBack, stats }) {
   const exam = quizCatalog[examKey];
   const examStats = (stats[examKey]) || {};
   const attempts = examStats.attempts || 0;
   const bestPct = examStats.bestPct || 0;
   const lastPct = examStats.lastPct || 0;
+  const [showGrid, setShowGrid] = useState(false);
 
   return (
     <div className="fade-in max-w-2xl mx-auto">
@@ -253,6 +295,20 @@ function ExamHomeView({ examKey, onStart, onBack, stats }) {
         <button onClick={() => { const shuffled = [...exam.data].sort(() => Math.random() - 0.5).slice(0, Math.min(20, exam.data.length)); onStart(shuffled); }} className="w-full bg-slate-700/60 hover:bg-slate-700 text-slate-300 font-bold py-3 rounded-xl transition-colors mb-3">
           🎲 랜덤 {Math.min(20, exam.data.length)}문제 풀기
         </button>
+        {/* 문제 번호 선택 */}
+        <button onClick={() => setShowGrid(!showGrid)} className="w-full bg-slate-700/60 hover:bg-slate-700 text-slate-300 font-bold py-3 rounded-xl transition-colors mb-3">
+          📋 문제 번호 선택 {showGrid ? '▲' : '▼'}
+        </button>
+        <div className={`slide-down ${showGrid ? 'open' : ''}`}>
+          <div className="grid grid-cols-8 md:grid-cols-10 gap-2 mt-2">
+            {exam.data.map((q, i) => (
+              <button key={q.id} onClick={() => onStartFrom(exam.data, i)}
+                className="bg-slate-900/60 hover:bg-cyan-500/30 hover:border-cyan-400 border border-slate-700 rounded-lg py-2 text-sm text-slate-300 hover:text-white transition-all active:scale-[0.95]">
+                {q.id}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -273,6 +329,15 @@ function App() {
 
   const startQuiz = (qs) => {
     setQuestions(qs);
+    setCurrentIdx(0);
+    setResults([]);
+    setAnswered(false);
+    setSelectedLabels([]);
+    setView('quiz');
+  };
+
+  const startQuizFrom = (qs, fromIdx) => {
+    setQuestions(qs.slice(fromIdx));
     setCurrentIdx(0);
     setResults([]);
     setAnswered(false);
@@ -312,32 +377,43 @@ function App() {
     }
   };
 
-  const retryWrong = () => {
+  const handleReview = () => {
+    const answeredIds = new Set(results.map(r => r.id));
     const wrongIds = results.filter(r => !r.correct).map(r => r.id);
     const examData = quizCatalog[selectedExam].data;
-    const wrongQs = examData.filter(q => wrongIds.includes(q.id));
-    startQuiz(wrongQs);
+    const reviewQs = questions.filter(q => wrongIds.includes(q.id) || !answeredIds.has(q.id));
+    startQuiz(reviewQs);
   };
 
   const clearStats = () => { localStorage.removeItem(STORAGE_KEY); setStats({}); };
   const goHome = () => { setSelectedExam(null); setView('home'); };
 
+  const handleJump = (targetIdx) => {
+    const existing = results.find(r => r.id === questions[targetIdx].id);
+    setCurrentIdx(targetIdx);
+    setAnswered(!!existing);
+    setSelectedLabels(existing ? existing.selected : []);
+  };
+
   return (
     <div className="min-h-screen px-4 py-8 md:py-12">
       {view === 'home' && <HomeView onSelectExam={selectExam} onClearStats={clearStats} stats={stats} />}
-      {view === 'examHome' && <ExamHomeView examKey={selectedExam} onStart={startQuiz} onBack={goHome} stats={stats} />}
+      {view === 'examHome' && <ExamHomeView examKey={selectedExam} onStart={startQuiz} onStartFrom={startQuizFrom} onBack={goHome} stats={stats} />}
       {view === 'quiz' && questions[currentIdx] && (
         <QuizCard
           q={questions[currentIdx]}
           index={currentIdx}
           total={questions.length}
+          questions={questions}
           onNext={handleNext}
           onAnswer={handleAnswer}
+          onJump={handleJump}
           answered={answered}
           selectedLabels={selectedLabels}
+          results={results}
         />
       )}
-      {view === 'result' && <ResultView results={results} questions={questions} onRetry={() => startQuiz(questions)} onRetryWrong={retryWrong} onReset={goHome} />}
+      {view === 'result' && <ResultView results={results} questions={questions} onRetry={() => startQuiz(questions)} onReview={handleReview} onReset={goHome} />}
     </div>
   );
 }
