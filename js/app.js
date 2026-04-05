@@ -64,6 +64,11 @@ function QuizCard({ q, index, total, questions, onNext, onAnswer, onJump, answer
     const picked = (locked ? selectedLabels : picks).includes(label);
     if (!locked && !picked) return base + 'border-slate-600 bg-slate-800/60 hover:border-cyan-400 hover:bg-slate-700/80 text-slate-200 cursor-pointer active:scale-[0.98]';
     if (!locked && picked) return base + 'border-cyan-400 bg-cyan-900/30 text-white cursor-pointer';
+    if (locked && isAcceptAny) {
+      if (picked && correctSet.has(label)) return base + 'border-emerald-400 bg-emerald-900/40 text-emerald-200';
+      if (picked && !correctSet.has(label)) return base + 'border-red-400 bg-red-900/40 text-red-200';
+      return base + 'border-slate-700 bg-slate-800/40 text-slate-400 cursor-default';
+    }
     if (locked && correctSet.has(label)) return base + 'border-emerald-400 bg-emerald-900/40 text-emerald-200';
     if (locked && picked && !correctSet.has(label)) return base + 'border-red-400 bg-red-900/40 text-red-200';
     return base + 'border-slate-700 bg-slate-800/40 text-slate-400 cursor-default';
@@ -120,11 +125,16 @@ function QuizCard({ q, index, total, questions, onNext, onAnswer, onJump, answer
         </div>
 
         {/* 결과 피드백 */}
-        {locked && (
-          <div className={`rounded-xl p-4 mb-4 text-center font-bold text-lg ${selectedLabels.every(l => correctSet.has(l)) && selectedLabels.length === correctSet.size ? 'bg-emerald-900/40 text-emerald-300' : 'bg-red-900/40 text-red-300'}`}>
-            {selectedLabels.every(l => correctSet.has(l)) && selectedLabels.length === correctSet.size ? '🎉 정답입니다!' : `❌ 오답! 정답: ${[...correctSet].join(', ')}`}
-          </div>
-        )}
+        {locked && (() => {
+          const isCorrectResult = isAcceptAny
+            ? selectedLabels.some(l => correctSet.has(l))
+            : selectedLabels.every(l => correctSet.has(l)) && selectedLabels.length === correctSet.size;
+          return (
+            <div className={`rounded-xl p-4 mb-4 text-center font-bold text-lg ${isCorrectResult ? 'bg-emerald-900/40 text-emerald-300' : 'bg-red-900/40 text-red-300'}`}>
+              {isCorrectResult ? '🎉 정답입니다!' : `❌ 오답! 정답: ${[...correctSet].join(', ')}`}
+            </div>
+          );
+        })()}
         {/* 힌트 토글 */}
         <button onClick={() => setHintOpen(!hintOpen)} className="w-full text-left bg-slate-700/60 hover:bg-slate-700 rounded-xl px-5 py-3 text-sm text-amber-300 font-medium transition-colors">
           💡 강사의 힌트 및 해설 보기 {hintOpen ? '▲' : '▼'}
