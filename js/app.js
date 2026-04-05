@@ -31,8 +31,9 @@ function ProgressBar({ current, total }) {
 function QuizCard({ q, index, total, questions, onNext, onAnswer, onJump, answered, selectedLabels, results }) {
   const [hintOpen, setHintOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
-  const isMulti = Array.isArray(q.answer);
-  const correctSet = new Set(isMulti ? q.answer : [q.answer]);
+  const isAcceptAny = Array.isArray(q.answer) && q.acceptAny;
+  const isMulti = Array.isArray(q.answer) && !q.acceptAny;
+  const correctSet = new Set(Array.isArray(q.answer) ? q.answer : [q.answer]);
   const needed = isMulti ? q.answer.length : 1;
 
   const [picks, setPicks] = useState([]);
@@ -102,6 +103,7 @@ function QuizCard({ q, index, total, questions, onNext, onAnswer, onJump, answer
           <span className="bg-cyan-500/20 text-cyan-300 text-xs font-bold px-3 py-1 rounded-full">Q{q.id}</span>
           <span className="text-slate-400 text-xs">{index + 1} / {total}</span>
           {isMulti && <span className="bg-amber-500/20 text-amber-300 text-xs font-bold px-3 py-1 rounded-full">복수 선택 ({needed}개)</span>}
+          {isAcceptAny && <span className="bg-orange-500/20 text-orange-300 text-xs font-bold px-3 py-1 rounded-full">⚠️ 정답 논란</span>}
         </div>
         {/* 질문 */}
         <h2 className="text-lg md:text-xl font-semibold text-white leading-relaxed mb-6">{removeCite(q.question)}</h2>

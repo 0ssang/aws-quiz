@@ -736,8 +736,9 @@ const quizCatalog = {
       "C. 코딩을 위한 음성 명령과 자연어 검색 제공 [cite: 500]",
       "D. ML 모델을 사용하여 오디오 파일을 텍스트 문서로 변환 [cite: 501]"
     ],
-    "answer": "C",
-    "explanation": "💡 인스트럭터의 족집게 해설: (덤프 정답 기준 C) Amazon Q Developer는 IDE(통합 개발 환경)에 연동되어 개발자가 코딩을 더 쉽고 빠르게 할 수 있도록 자연어 검색과 대화형 인터페이스를 지원하는 똑똑한 어시스턴트입니다. [cite: 502]"
+    "answer": ["A", "C"],
+    "acceptAny": true,
+    "explanation": "💡 인스트럭터의 족집게 해설: ⚠️ 정답 논란 문제입니다. [덤프 정답: C] Amazon Q Developer가 음성 명령과 자연어 검색을 제공한다고 되어 있으나, Q Developer의 핵심 기능은 코드 생성, 참조 추적, 오픈소스 라이선스 추적(A)입니다. '음성 명령'은 Q Developer의 공식 기능이 아니므로 A가 더 정확할 수 있습니다. [추정 정답: A] — 두 답 모두 정답으로 인정됩니다. [cite: 502]"
   },
   {
     "id": 62,
@@ -760,8 +761,9 @@ const quizCatalog = {
       "C. 비동기 추론 [cite: 516]",
       "D. 배치 변환 [cite: 517]"
     ],
-    "answer": "A",
-    "explanation": "💡 인스트럭터의 족집게 해설: (덤프 정답 기준 A) '실시간에 가까운 지연 시간'이라는 조건이 붙었을 때는 빠른 응답을 보장하는 '실시간 추론(Real-time inference)'을 선택해야 합니다. [cite: 518]"
+    "answer": ["A", "C"],
+    "acceptAny": true,
+    "explanation": "💡 인스트럭터의 족집게 해설: ⚠️ 정답 논란 문제입니다. [덤프 정답: A] '실시간에 가까운 지연 시간'이라는 조건으로 실시간 추론이 선택되었으나, 최대 1GB 입력 + 최대 1시간 처리 시간은 실시간 추론의 제약(페이로드 6MB, 타임아웃 60초)을 크게 초과합니다. 비동기 추론(C)이 대용량 입력과 긴 처리 시간을 지원하면서도 실시간에 가까운 응답이 가능합니다. [추정 정답: C] — 두 답 모두 정답으로 인정됩니다. [cite: 518]"
   },
   {
     "id": 64,
@@ -1024,8 +1026,9 @@ const quizCatalog = {
       "C. Amazon SageMaker Model Registry에 모델 등록 [cite: 680]",
       "D. Amazon Bedrock에서 맞춤형 모델에 대한 접근 권한 부여 [cite: 681]"
     ],
-    "answer": "B",
-    "explanation": "💡 인스트럭터의 족집게 해설: (덤프 정답 기준 B) 맞춤형으로 훈련을 마친 모델을 실제 서비스(실시간 추론)에서 안정적으로 사용하려면 SageMaker의 엔드포인트로 배포하여 서빙 환경을 구축해야 합니다. [cite: 682]"
+    "answer": ["A", "B"],
+    "acceptAny": true,
+    "explanation": "💡 인스트럭터의 족집게 해설: ⚠️ 정답 논란 문제입니다. [덤프 정답: B] SageMaker 엔드포인트에 배포한다고 되어 있으나, 문제는 'Amazon Bedrock을 통해' 맞춤형 모델을 사용하는 방법을 묻고 있습니다. Bedrock에서 커스텀 모델을 서빙하려면 Provisioned Throughput(A)을 구매해야 합니다. SageMaker 배포는 Bedrock이 아닌 SageMaker 서비스를 통한 방식입니다. [추정 정답: A] — 두 답 모두 정답으로 인정됩니다. [cite: 682]"
   },
   {
     "id": 86,
